@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Data.SqlTypes;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,6 +12,6 @@ namespace ConsignedPayrollAI.Domain
 
 		public string Description { get; set; } = string.Empty;
 
-		public float[] Vector { get; set; } = [];
+		public SqlVector<float> Vector { get; set; }
 	}
 }

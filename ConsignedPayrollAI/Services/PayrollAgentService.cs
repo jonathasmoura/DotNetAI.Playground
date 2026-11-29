@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics.Tensors;
 using System.Text;
+using Microsoft.Data.SqlTypes;
 
 namespace PayrollLoanAI.Services
 {
@@ -58,7 +59,7 @@ namespace PayrollLoanAI.Services
 				{
 					Agreement = item.Agreement,
 					Description = item.Description,
-					Vector = vector.ToArray()
+					Vector = new SqlVector<float>(vector)
 				});
 			}
 
@@ -68,21 +69,10 @@ namespace PayrollLoanAI.Services
 		public async Task<string> AnswerAsync(string question)
 		{
 			var questionVector = await _embedder.GenerateVectorAsync(question);
-			var allRules = await _repository.GetAllAsync();
-
-			var relevantRules = allRules
-				.Select(r => new
-				{
-					r.Description,
-					Score = TensorPrimitives.CosineSimilarity(questionVector.Span, r.Vector)
-				})
-				.OrderByDescending(x => x.Score)
-				.Take(2)
-				.Where(x => x.Score > 0.45f)
-				.Select(x => x.Description);
+			var relevantRules = await _repository.SearchSimilarAsync(questionVector, topK: 2);
 
 			string ragContext = relevantRules.Any()
-				? string.Join("\n- ", relevantRules)
+				? string.Join("\n- ", relevantRules.Select(r => r.Description))
 				: "Nenhuma regra específica encontrada na base.";
 
 			var systemMessage = new ChatMessage(ChatRole.System, $"""

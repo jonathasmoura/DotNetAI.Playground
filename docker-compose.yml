@@ -1,0 +1,15 @@
+services:
+  sqlserver2025:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sqlserver-2025-vector
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "your_password_strong"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1434:1433"
+    volumes:
+      - sql2025_data:/var/opt/mssql
+
+volumes:
+  sql2025_data:

@@ -11,7 +11,7 @@ var services = new ServiceCollection();
 
 // Infrastructure (SQL Server 2022)
 services.AddDbContext<PayrollLoanContext>(options =>
-	options.UseSqlServer(@"Server=localhost;Database=suabasededados;Trusted_Connection=true;TrustServerCertificate=True"));
+	options.UseSqlServer(@"Server=localhost,1434;Database=DbConsiganoRag;User Id=sa;Password=your_password_strong;TrustServerCertificate=True"));
 
 services.AddScoped<IPayrollLoanRulesRepository, PayrollLoanRulesRepository>();
 

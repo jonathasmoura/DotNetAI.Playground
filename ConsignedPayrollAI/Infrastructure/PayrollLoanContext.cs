@@ -11,7 +11,7 @@ namespace ConsignedPayrollAI.Infrastructure
 	{
 		public PayrollLoanContext(DbContextOptions<PayrollLoanContext> options) : base(options) { }
 
-		public DbSet<PayrollLoanRule> PayrollLoanRule => Set<PayrollLoanRule>();
+		public DbSet<PayrollLoanRule> PayrollLoanRules => Set<PayrollLoanRule>();
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
@@ -20,6 +20,10 @@ namespace ConsignedPayrollAI.Infrastructure
 				entity.HasKey(e => e.Id);
 				entity.Property(e => e.Agreement).HasMaxLength(100).IsRequired();
 				entity.Property(e => e.Description).IsRequired();
+
+				entity.Property(e => e.Vector)
+					.HasColumnType("vector(768)")
+					.IsRequired();
 			});
 		}
 	}
