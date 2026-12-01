@@ -101,3 +101,8 @@ ConsignedPayrollAI/
 * **Busca Semântica (RAG):** *"Qual o prazo máximo e a regra de idade para aposentado do INSS?"*
 * **Acionamento de Skill (Cálculo de Margem):** *"Sou aposentado do INSS, ganho R$ 4.200 líquidos e já pago R$ 550 de parcela. Quanto tenho de margem livre?"*
 * **Fluxo Combinado (RAG + Skills + Memória):** *"Simule um empréstimo de R$ 12.000 em 72 vezes a 1,66% ao mês e me diga se cabe na margem livre de R$ 920."*
+
+
+
+- [01 - SQL Server 2025 via Docker e `VECTOR_DISTANCE` (k-NN)](./docs/01-sql2025-vector-distance.md)
+- [02 - Índice DiskANN, `VECTOR_SEARCH` (ANN) e Benchmark](./docs/02-diskann-vector-search.md)

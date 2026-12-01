@@ -1,6 +1,11 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="docker-compose.yml" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Solution Items/docs/">
+    <File Path="01-sql2025-vector-distance.md" />
+    <File Path="02-diskann-vector-search.md" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="ConsignedPayrollAI/PayrollLoanAI.csproj" />
