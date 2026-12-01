@@ -5,13 +5,14 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using OllamaSharp;
 using PayrollLoanAI.Application;
+using PayrollLoanAI.Infrastructure;
 using PayrollLoanAI.Services;
 
 var services = new ServiceCollection();
 
 // Infrastructure (SQL Server 2022)
 services.AddDbContext<PayrollLoanContext>(options =>
-	options.UseSqlServer(@"Server=localhost,1434;Database=DbConsiganoRag;User Id=sa;Password=your_password_strong;TrustServerCertificate=True"));
+	options.UseSqlServer(@"Server=localhost;Database=DbConsiganoRag;User Id=sa;Password=password_strong;TrustServerCertificate=True"));
 
 services.AddScoped<IPayrollLoanRulesRepository, PayrollLoanRulesRepository>();
 
@@ -43,6 +44,9 @@ await dbContext.Database.EnsureCreatedAsync();
 
 var agentService = scope.ServiceProvider.GetRequiredService<PayrollAgentService>();
 await agentService.InitializeKnowledgeBaseAsync();
+
+// Prepara o índice vetorial DiskANN para o VECTOR_SEARCH
+await dbContext.EnsureDiskAnnIndexAsync();
 
 // Console UI
 Console.WriteLine("\n=== Assistente de Crédito Consignado (Clean Architecture) ===");
