@@ -6,6 +6,7 @@
   <Folder Name="/Solution Items/docs/">
     <File Path="01-sql2025-vector-distance.md" />
     <File Path="02-diskann-vector-search.md" />
+    <File Path="03-busca-hibrida.md" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="ConsignedPayrollAI/PayrollLoanAI.csproj" />

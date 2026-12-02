@@ -107,3 +107,4 @@ DotNetAI.Playground/
 
 - [01 - SQL Server 2025 via Docker e `VECTOR_DISTANCE` (k-NN)](./docs/01-sql2025-vector-distance.md)
 - [02 - Índice DiskANN, `VECTOR_SEARCH` (ANN) e Benchmark](./docs/02-diskann-vector-search.md)
+- [03 - Busca Híbrida: Metadados, Vetores e Pontuação Léxica](./docs/03-busca-hibrida.md)
