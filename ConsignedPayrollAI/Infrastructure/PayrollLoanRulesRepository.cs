@@ -64,5 +64,35 @@ namespace ConsignedPayrollAI.Infrastructure
 		.AsNoTracking()
 		.ToListAsync();
 		}
+
+		public async Task<List<PayrollLoanRule>> SearchHybridAsync(ReadOnlyMemory<float> queryVector, string rawQueryText, string? agreementFilter = null, int topK = 2)
+		{
+			var sqlVector = new SqlVector<float>(queryVector);
+			var query = _context.PayrollLoanRules.AsNoTracking();
+
+			// 1. Pré-filtro estruturado (Metadados): isola o convênio se identificado
+			if (!string.IsNullOrWhiteSpace(agreementFilter))
+			{
+				query = query.Where(r => r.Agreement == agreementFilter);
+			}
+
+			// 2. Extrai palavras-chave significativas da pergunta (ex: "espécie", "32", "87", "siape")
+			var keywords = rawQueryText
+				.Split([' ', '?', '.', ',', ':', ';', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
+				.Where(w => w.Length >= 2 && !new[] { "de", "da", "do", "as", "os", "em", "na", "no", "para", "com", "que", "quais", "qual" }
+					.Contains(w.ToLowerInvariant()))
+				.Distinct()
+				.Take(5)
+				.ToList();
+
+			// 3. Busca Híbrida: Distância Vetorial (Semântica) - Bônus Lexical (Correspondência Exata)
+			// Quanto MENOR o score final, mais relevante é o documento
+			return await query
+				.OrderBy(r => EF.Functions.VectorDistance("cosine", r.Vector, sqlVector)
+					- (keywords.Count(k => r.Description.Contains(k)) * 0.15)
+				)
+				.Take(topK)
+				.ToListAsync();
+		}
 	}
 }

@@ -10,9 +10,9 @@ using PayrollLoanAI.Services;
 
 var services = new ServiceCollection();
 
-// Infrastructure (SQL Server 2022)
+// Infrastructure (SQL Server 2025 via Docker)
 services.AddDbContext<PayrollLoanContext>(options =>
-	options.UseSqlServer(@"Server=localhost;Database=DbConsiganoRag;User Id=sa;Password=password_strong;TrustServerCertificate=True"));
+	options.UseSqlServer(@"Server=localhost;Database=DbConsiganoRag;User Id=sa;Password=your_password_strong;TrustServerCertificate=True"));
 
 services.AddScoped<IPayrollLoanRulesRepository, PayrollLoanRulesRepository>();
 
@@ -20,7 +20,7 @@ services.AddScoped<IPayrollLoanRulesRepository, PayrollLoanRulesRepository>();
 var httpClient = new HttpClient
 {
 	BaseAddress = new Uri("http://localhost:11434"),
-	Timeout = TimeSpan.FromMinutes(5)
+	Timeout = TimeSpan.FromMinutes(10)
 };
 
 services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =>
@@ -28,7 +28,10 @@ services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =>
 
 services.AddSingleton<IChatClient>(_ =>
 	new ChatClientBuilder(new OllamaApiClient(httpClient, "qwen2.5:1.5b"))
-		.UseFunctionInvocation()
+		.UseFunctionInvocation(configure: client =>
+		{
+			client.MaximumIterationsPerRequest = 2; // Proteção contra loop infinito de Tool Calling
+		})
 		.Build());
 
 // Application
@@ -62,6 +65,7 @@ while (true)
 	if (string.IsNullOrWhiteSpace(question) || question.Equals("sair", StringComparison.OrdinalIgnoreCase))
 		break;
 
-	string answer = await agentService.AnswerAsync(question);
-	Console.WriteLine($"\nAgente: {answer}\n");
+	// A resposta já é impressa em tempo real via streaming dentro de AnswerAsync
+	await agentService.AnswerAsync(question);
+	Console.WriteLine();
 }
